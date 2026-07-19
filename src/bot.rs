@@ -618,8 +618,8 @@ impl Bot {
 
                 // Request pair code
                 match client_for_pair.pair_with_code(options).await {
-                    Ok(code) => {
-                        info!(target: "Bot/PairCode", "Pair code generated: {}", code);
+                    Ok(_) => {
+                        info!(target: "Bot/PairCode", "Pair code generated");
                     }
                     Err(e) => {
                         warn!(target: "Bot/PairCode", "Failed to request pair code: {}", e);

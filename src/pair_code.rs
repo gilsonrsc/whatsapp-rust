@@ -160,8 +160,7 @@ impl Client {
 
         info!(
             target: "Client/PairCode",
-            "Starting pair code authentication for phone: {}",
-            phone_number
+            "Starting pair code authentication"
         );
 
         // Stamp the validity clock before companion_hello, matching WA Web
@@ -256,8 +255,7 @@ impl Client {
 
         info!(
             target: "Client/PairCode",
-            "Stage 1 complete, waiting for phone confirmation. Code: {}",
-            code
+            "Stage 1 complete, waiting for phone confirmation"
         );
 
         // Store state for when phone confirms
