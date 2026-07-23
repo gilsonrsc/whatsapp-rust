@@ -65,6 +65,42 @@ impl<'a> TcToken<'a> {
         Ok(response.tokens)
     }
 
+    /// Prepare the trusted-contact token state needed by an outgoing call.
+    ///
+    /// Returns `true` only when a real, non-expired token for `jid` is
+    /// available after preparation. Issuance is rate-limited by the same
+    /// sender bucket used by WhatsApp Web. A successful issuance with no
+    /// returned token bytes records the sender timestamp but still returns
+    /// `false`; a byte-less placeholder must never be attached to a call.
+    #[cfg(feature = "voip-runtime")]
+    pub async fn prepare_for_call(&self, jid: &Jid) -> Result<bool, TcTokenError> {
+        if self.client.lookup_tc_token_for_jid(jid).await.is_some() {
+            return Ok(true);
+        }
+
+        if self.client.should_issue_tc_token(jid).await {
+            let issuance_jid = self.client.resolve_issuance_jid(jid).await;
+            let response = self
+                .client
+                .execute(IssuePrivacyTokensSpec::new(std::slice::from_ref(
+                    &issuance_jid,
+                )))
+                .await?;
+            self.client.store_issued_tc_tokens(&response.tokens).await;
+            self.client.record_tc_token_sender_timestamp(jid).await;
+        }
+
+        Ok(self.client.lookup_tc_token_for_jid(jid).await.is_some())
+    }
+
+    /// Whether a real, non-expired trusted-contact token exists for `jid`.
+    ///
+    /// This uses the same LID/PN key resolution and AB-prop-aware expiration
+    /// logic as outgoing call offer construction.
+    pub async fn has_valid_for(&self, jid: &Jid) -> bool {
+        self.client.lookup_tc_token_for_jid(jid).await.is_some()
+    }
+
     /// Prune expired tc tokens from the store.
     ///
     /// Cutoffs are AB-prop-aware via `Client::tc_token_config()` — the server
