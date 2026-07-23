@@ -239,7 +239,7 @@ impl Client {
     /// on success; the real `set privacy` response echoes no bytes, so deriving
     /// the update from it would leave the sender bucket unset and re-issue on
     /// every 1:1 message — hence the byte-less placeholder when no entry exists.
-    async fn record_tc_token_sender_timestamp(&self, to: &Jid) {
+    pub(crate) async fn record_tc_token_sender_timestamp(&self, to: &Jid) {
         let key = self.resolve_tc_token_key(to).await;
         let now = wacore::time::now_secs();
         // Atomic merge so a concurrent privacy_token notification writing the real
@@ -382,7 +382,7 @@ impl Client {
 
     /// Resolve the target JID for privacy token issuance.
     /// Gated by `lid_trusted_token_issue_to_lid` — LID when true, PN when false.
-    async fn resolve_issuance_jid(&self, jid: &Jid) -> Jid {
+    pub(crate) async fn resolve_issuance_jid(&self, jid: &Jid) -> Jid {
         use wacore::iq::abprops::web;
 
         // Matches the upstream default (false); the server overrides per-account.
