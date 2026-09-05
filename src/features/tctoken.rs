@@ -65,6 +65,14 @@ impl<'a> TcToken<'a> {
         Ok(response.tokens)
     }
 
+    /// Whether a real, non-expired trusted-contact token exists for `jid`.
+    ///
+    /// This uses the same LID/PN key resolution and AB-prop-aware expiration
+    /// logic as outgoing call offer construction.
+    pub async fn has_valid_for(&self, jid: &Jid) -> bool {
+        self.client.lookup_tc_token_for_jid(jid).await.is_some()
+    }
+
     /// Prune expired tc tokens from the store.
     ///
     /// Cutoffs are AB-prop-aware via [`Client::tc_token_config()`] — the server
